@@ -39,3 +39,9 @@ it('renders the fields, and the script only once for two forms', function () {
         ->and($html)->toContain('data-token-url="'.route('spam-strike.token').'"')
         ->and($html)->toContain('<iframe src="'.route('spam-strike.noscript').'"');
 });
+
+it('submits the form again in a task of its own, not inside the submit event it stopped', function () {
+    $script = (string) file_get_contents(__DIR__.'/../../resources/js/spam-strike.js');
+
+    expect($script)->toContain('ready(form).then(() => new Promise((resolve) => setTimeout(resolve))).then(() => {');
+});

@@ -53,9 +53,12 @@
         event.preventDefault();
         event.stopImmediatePropagation();
 
-        ready(form).then(() => {
+        const submitter = event.submitter && form.contains(event.submitter) ? event.submitter : undefined;
+        // In a task of its own: with a token that is already ready, the promise settles while the
+        // browser is still dispatching this submit event, and it ignores a requestSubmit() then.
+        ready(form).then(() => new Promise((resolve) => setTimeout(resolve))).then(() => {
             settled.add(form);
-            form.requestSubmit(event.submitter && form.contains(event.submitter) ? event.submitter : undefined);
+            form.requestSubmit(submitter);
             settled.delete(form);
         }).catch(() => {
             form.dispatchEvent(new CustomEvent('spam-strike:error', { bubbles: true }));

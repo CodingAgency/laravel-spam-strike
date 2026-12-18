@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.6.3 — 2026-12-18
+
+- **A click on the send button sends the form again.** When the token was already older than the minimum time, the script submitted the form a second time while the browser was still handling the first submit, and browsers ignore that: a visitor who took more than three seconds to fill in the form could click send and nothing happened. Only a click by a script still worked. The second submit now waits for a task of its own.
+
 ## 0.6.2 — 2026-11-17
 
 - **No job for a report that would be skipped.** The middleware now reads the limits the job applies (own or exempt domain, a domain or address reported in the last day, the daily limit, an address on `ignore_ips` or one that sent a valid form) before it dispatches, and queues nothing when neither the registrar nor the network report could still go out. A bot that posts every half minute from the same few addresses used to queue a job for each post, 2,700 a day on coding.agency, and a queue worker that wakes for a message every thirty seconds never sleeps. Now it is at most the handful of reports that can actually be sent. Every skipped one is logged (`Spam Strike did not queue an abuse report`).
